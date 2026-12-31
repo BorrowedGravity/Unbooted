@@ -1,0 +1,46 @@
+name: Sync Steam Library
+
+on:
+  schedule:
+    # Weekly on Sundays at 06:00 UTC.
+    # For a daily sync instead, change to: '0 6 * * *'
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Steam Backlog Sync
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+          # Optional repository variables (Settings -> Secrets and variables -> Actions -> Variables)
+          SYNC_ACHIEVEMENTS: ${{ vars.SYNC_ACHIEVEMENTS || 'false' }}
+          PLAYING_DAYS_THRESHOLD: ${{ vars.PLAYING_DAYS_THRESHOLD || '30' }}
+          MAX_ACHIEVEMENT_REQUESTS: ${{ vars.MAX_ACHIEVEMENT_REQUESTS || '250' }}
+        run: python src/sync.py
+
+      - name: Commit updated library data
+        run: |
+          if [ -z "$(git status --porcelain -- data docs/data)" ]; then
+            echo "No library changes detected. Skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data
+          git commit -m "chore: sync Steam library data"
+          git push

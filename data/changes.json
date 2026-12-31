@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-28T06:00:00Z",
+  "previous_sync_at": "2026-12-21T06:00:00Z",
+  "baseline_reset": false,
+  "summary": {
+    "new_games_count": 1,
+    "playtime_changed_count": 3,
+    "achievement_changed_count": 2,
+    "total_changed_count": 4,
+    "total_playtime_delta_minutes": 815
+  },
+  "new_games": [
+    {
+      "appid": 1086940,
+      "name": "Baldur's Gate 3",
+      "playtime_minutes": 0,
+      "suggested_status": "Unplayed",
+      "status": "Unplayed"
+    }
+  ],
+  "playtime_changes": [
+    {
+      "appid": 1245620,
+      "name": "ELDEN RING",
+      "previous_minutes": 7260,
+      "current_minutes": 7680,
+      "delta_minutes": 420
+    },
+    {
+      "appid": 2379780,
+      "name": "Balatro",
+      "previous_minutes": 1350,
+      "current_minutes": 1560,
+      "delta_minutes": 210
+    },
+    {
+      "appid": 1145360,
+      "name": "Hades",
+      "previous_minutes": 2755,
+      "current_minutes": 2940,
+      "delta_minutes": 185
+    }
+  ],
+  "achievement_changes": [
+    {
+      "appid": 1245620,
+      "name": "ELDEN RING",
+      "previous_unlocked": 33,
+      "current_unlocked": 36,
+      "total": 42,
+      "delta_unlocked": 3,
+      "previous_percent": 78.6,
+      "current_percent": 85.7
+    },
+    {
+      "appid": 1145360,
+      "name": "Hades",
+      "previous_unlocked": 36,
+      "current_unlocked": 38,
+      "total": 49,
+      "delta_unlocked": 2,
+      "previous_percent": 73.5,
+      "current_percent": 77.6
+    }
+  ],
+  "changed_appids": [
+    1086940,
+    1145360,
+    1245620,
+    2379780
+  ]
+}

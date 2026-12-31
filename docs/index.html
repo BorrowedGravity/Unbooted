@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="terminal" data-view="grid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unbooted — Steam Backlog Sync</title>
+  <meta name="description" content="Automated Steam library & backlog dashboard powered by the official Steam Web API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand-block">
+        <div class="title-row">
+          <h1 class="brand-title">UNBOOTED</h1>
+          <span id="sample-badge" class="badge badge-sample hidden">SAMPLE</span>
+        </div>
+        <p class="subtitle">
+          <span class="sys-prefix">STEAM_SYNC //</span>
+          <span id="last-sync">Loading library snapshot...</span>
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <div class="view-switcher" role="group" aria-label="Layout view">
+          <button class="view-btn active" type="button" data-view-choice="grid" aria-pressed="true" title="Card grid layout">
+            ▦ GRID
+          </button>
+          <button class="view-btn" type="button" data-view-choice="list" aria-pressed="false" title="Horizontal row layout">
+            ☰ LIST
+          </button>
+        </div>
+        <div class="theme-switcher" role="group" aria-label="Visual theme">
+          <button class="theme-btn active" type="button" data-theme-choice="terminal" aria-pressed="true">
+            01. BIOS
+          </button>
+          <button class="theme-btn" type="button" data-theme-choice="slate" aria-pressed="false">
+            02. SLATE
+          </button>
+          <button class="theme-btn" type="button" data-theme-choice="editorial" aria-pressed="false">
+            03. ARCHIVE
+          </button>
+        </div>
+        <a id="repo-link" class="btn btn-ghost" href="https://github.com/BorrowedGravity/unbooted" target="_blank" rel="noopener noreferrer">
+          Repo
+        </a>
+      </div>
+    </header>
+
+    <section id="sample-banner" class="banner banner-info hidden" role="status">
+      <div>
+        <strong>Sample snapshot active.</strong>
+        Connect your Steam account via GitHub Secrets (<code>STEAM_API_KEY</code> and <code>STEAM_ID</code>) to sync your library automatically.
+      </div>
+      <button id="dismiss-sample-banner" class="btn btn-ghost btn-sm" type="button">Dismiss</button>
+    </section>
+
+    <section id="error-banner" class="banner banner-error hidden" role="alert"></section>
+
+    <section class="telemetry-bar" id="stats-grid" aria-label="Library summary">
+      <div class="stat-cell">
+        <span class="stat-label">TOTAL GAMES</span>
+        <strong class="stat-value" id="stat-total">—</strong>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">HOURS LOGGED</span>
+        <strong class="stat-value" id="stat-hours">—</strong>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">▶ PLAYING</span>
+        <strong class="stat-value stat-playing" id="stat-playing">—</strong>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">○ UNPLAYED</span>
+        <strong class="stat-value stat-unplayed" id="stat-unplayed">—</strong>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">✓ COMPLETED</span>
+        <strong class="stat-value stat-completed" id="stat-completed">—</strong>
+      </div>
+      <button class="stat-cell stat-cell-button" id="stat-changed-btn" type="button" title="Filter games updated since the last sync">
+        <span class="stat-label">▲ UPDATED</span>
+        <strong class="stat-value stat-changed" id="stat-changed">—</strong>
+      </button>
+    </section>
+
+    <section id="changes-panel" class="changes-panel hidden" aria-label="Changes since last sync">
+      <div class="changes-header">
+        <div>
+          <h2>Sync Delta</h2>
+          <p class="changes-meta" id="changes-meta"></p>
+        </div>
+        <button id="toggle-changes-details" class="btn btn-ghost btn-sm" type="button" aria-expanded="false">
+          Show log
+        </button>
+      </div>
+      <div id="changes-details" class="changes-details hidden"></div>
+    </section>
+
+    <section class="controls" aria-label="Search and filter games">
+      <div class="controls-top">
+        <div class="search-wrap">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Filter by title or notes..."
+            autocomplete="off"
+            aria-label="Search games or notes"
+          />
+        </div>
+
+        <label class="sort-wrap">
+          <span class="sr-only">Sort games</span>
+          <select id="sort-select" aria-label="Sort games">
+            <option value="last_played">Sort: Last Played</option>
+            <option value="playtime">Sort: Most Played</option>
+            <option value="name">Sort: Title (A–Z)</option>
+            <option value="achievements">Sort: Achievements %</option>
+            <option value="rating">Sort: Highest Rated</option>
+            <option value="priority">Sort: Priority</option>
+          </select>
+        </label>
+
+        <button id="changed-filter-btn" class="btn btn-toggle" type="button" aria-pressed="false">
+          Changed Only
+        </button>
+      </div>
+
+      <div class="controls-bottom">
+        <div id="status-filters" class="status-pills" role="group" aria-label="Filter by status"></div>
+        <div class="results-meta">
+          <span id="results-count">0 games</span>
+          <button id="clear-filters-btn" class="btn-link hidden" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <div id="games-grid" class="games-grid" aria-live="polite"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <h3>NO MATCHING ENTRIES</h3>
+        <p>Clear your search query or switch to a different status filter.</p>
+        <button id="empty-reset-btn" class="btn btn-primary" type="button">Reset filters</button>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        UNBOOTED // Official Steam Web API only. Backloggd links open a direct title search.
+        Edit <code>data/user_overrides.csv</code> to set custom statuses, priority, ratings, and notes.
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
